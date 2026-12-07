@@ -31,7 +31,7 @@ dependencies = [
 license-files = ["LICENSE"]
 
 [project.optional-dependencies]
-llm = ["anthropic>=2.12.0"]
+llm = ["anthropic>=2.14.0"]
 
 [project.scripts]
 covered = "covered.cli:app"
