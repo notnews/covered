@@ -29,12 +29,20 @@ dependencies = [
     "click>=8.5.1",
 ]
 license-files = ["LICENSE"]
+classifiers = [
+    "Topic :: Sociology",
+    "Topic :: Text Processing :: Linguistic",
+]
 
 [project.optional-dependencies]
 llm = ["anthropic>=2.12.0"]
 
 [project.scripts]
 covered = "covered.cli:app"
+
+[project.urls]
+Documentation = "https://notnews.github.io/covered/"
+Issues = "https://github.com/notnews/covered/issues"
 
 [build-system]
 requires = ["hatchling", "hatch-vcs"]
