@@ -1,4 +1,6 @@
+<!-- py-canon:title:start -->
 # covered — who gets covered in cable news
+<!-- py-canon:title:end -->
 
 `covered` measures **whose voices occupy the news** — at scale, across a
 quarter-century of transcripts. It asks a simple question with antitrust tools:
