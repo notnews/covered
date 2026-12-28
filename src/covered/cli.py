@@ -53,10 +53,11 @@ def _annual_all(turns: pd.DataFrame, atts: pd.DataFrame) -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True)
 
 
-@app.command()
+@app.command("acquire")
 def acquire_data() -> None:
     """Download the 8 Dataverse CSVs (needs DATAVERSE_API_TOKEN)."""
     path = acquire.download_all()
+    acquire.extract_archives()
     typer.echo(f"manifest -> {path}")
 
 
@@ -89,7 +90,7 @@ def hhi() -> None:
     typer.echo(f"wrote {len(annual)} rows -> {out}")
 
 
-@app.command()
+@app.command("figures")
 def make_figures() -> None:
     """Plot the HHI series and coverage diagnostic."""
     annual = pd.read_csv(TABLES / "hhi_annual.csv")
