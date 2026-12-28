@@ -100,3 +100,17 @@ def test_plot_president_share_unknown_mode_raises() -> None:
     )
     with pytest.raises(ValueError, match="no rows for mode"):
         figures.plot_president_share(pres, Path("unused.png"), mode="live")
+
+
+def test_plot_president_share_annual_counts(tmp_path: Path) -> None:
+    # In transition years the count can include two presidents.
+    annual = pd.DataFrame(
+        {
+            "year": [2001],
+            "mode": ["clip"],
+            "n_president_turns": [2],
+            "n_guest_turns": [10],
+            "president_share": [0.2],
+        }
+    )
+    assert figures.plot_president_share(annual, tmp_path / "annual.png").is_file()

@@ -8,7 +8,7 @@ All three signals are *deterministic* and mostly *transcript-internal*:
   abbreviation (high confidence) or a leading party word (lower confidence).
 * :func:`president_on` / :func:`is_sitting_president` resolve the sitting US
   president for an air date from ``presidents.csv`` -- the basis for the
-  president's-share-of-airtime figure.
+  presidential share of named guest turns.
 
 Coverage is partial by design (most roles are not offices, most guests are not
 party-tagged); callers should report the matched share rather than assume full
@@ -137,4 +137,9 @@ def president_on(day: date | None) -> str | None:
 def is_sitting_president(canonical_id: object, day: date | None) -> bool:
     """True if ``canonical_id`` is the person sitting as president on ``day``."""
     pres = president_on(day)
-    return pres is not None and str(canonical_id).strip().lower() == pres
+    # The speaker tables keep the two labels separate. Count both when
+    # matching the officeholder, without resolving bare "Clinton".
+    speaker = str(canonical_id).strip().lower()
+    if speaker == "william j clinton":
+        speaker = "bill clinton"
+    return pres is not None and speaker == pres

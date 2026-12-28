@@ -76,3 +76,10 @@ def test_is_sitting_president() -> None:
     assert roles.is_sitting_president("Donald Trump", date(2019, 5, 1)) is True
     assert roles.is_sitting_president("barack obama", date(2019, 5, 1)) is False
     assert roles.is_sitting_president("donald trump", None) is False
+
+
+def test_clinton_formal_name_at_transition() -> None:
+    assert roles.is_sitting_president("william j clinton", date(2001, 1, 19))
+    assert not roles.is_sitting_president("william j clinton", date(2001, 1, 20))
+    assert not roles.is_sitting_president("hillary clinton", date(2000, 5, 1))
+    assert not roles.is_sitting_president("clinton", date(2000, 5, 1))

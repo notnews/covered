@@ -28,3 +28,22 @@ def test_face_validity_raises_on_miss() -> None:
     )
     with pytest.raises(AssertionError, match="face-validity failure"):
         cli.check_face_validity(atts)
+
+
+def test_acquire_extracts_archives(monkeypatch: pytest.MonkeyPatch) -> None:
+    from typer.testing import CliRunner
+
+    calls = []
+    monkeypatch.setattr(cli.acquire, "download_all", lambda: calls.append("download"))
+    monkeypatch.setattr(
+        cli.acquire, "extract_archives", lambda: calls.append("extract")
+    )
+    result = CliRunner().invoke(cli.app, ["acquire"])
+    assert result.exit_code == 0
+    assert calls == ["download", "extract"]
+
+
+def test_figures_command() -> None:
+    from typer.testing import CliRunner
+
+    assert CliRunner().invoke(cli.app, ["figures", "--help"]).exit_code == 0

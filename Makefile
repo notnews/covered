@@ -2,16 +2,15 @@
 # Each data target reads from one data/ stage and writes the next; all are
 # idempotent and parquet/checksum-cached, so re-running is cheap.
 
-PY := uv run
+PY := uv run --extra llm
 PILOT_START ?= 2014-06-18
 PILOT_END   ?= 2015-12-31
 
 .PHONY: setup lint format typecheck test check \
-        acquire parse extract resolve hhi validate figures pilot all clean
+        acquire parse extract hhi figures pilot all clean
 
 setup:  ## create venv, install package + dev/llm extras, download spaCy model
-	uv venv --python 3.12
-	uv pip install -e ".[dev,llm]"
+	uv sync --extra llm
 	$(PY) python -m spacy download en_core_web_lg
 	$(PY) python -m spacy download en_core_web_trf
 
@@ -39,14 +38,8 @@ parse:  ## provenance + speaker-turn parse -> interim/turns.parquet
 extract:  ## inline quote-attribution -> interim/attributions.parquet
 	$(PY) covered extract
 
-resolve:  ## entity resolution -> processed/entities.parquet
-	$(PY) covered resolve
-
 hhi:  ## annual HHI series -> outputs/tables/hhi_annual.csv
 	$(PY) covered hhi
-
-validate:  ## stratified LLM validation + error-adjusted HHI
-	$(PY) covered validate
 
 figures:  ## HHI time-series plots + coverage diagnostic
 	$(PY) covered figures
@@ -54,7 +47,7 @@ figures:  ## HHI time-series plots + coverage diagnostic
 pilot:  ## end-to-end on one year w/ face-validity assertions
 	$(PY) covered pilot --start $(PILOT_START) --end $(PILOT_END)
 
-all: acquire parse extract resolve hhi figures  ## full 25-year run
+all: acquire parse extract hhi figures  ## full 25-year run
 
 clean:  ## remove interim/processed caches (keeps raw + reference)
 	rm -rf data/interim/* data/processed/* outputs/figures/*

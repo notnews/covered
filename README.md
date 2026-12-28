@@ -10,8 +10,9 @@ that changed over time?
 Two voices are tracked **separately**, because they answer different questions:
 
 - **(a) Speakers** — who is given a microphone, parsed from `NAME, ROLE:`
-  speaker labels. Further split into **live** appearances vs. **played clips**
-  (`(BEGIN VIDEO CLIP)…`): *whom the network books* vs. *whose words it plays*.
+  speaker labels. We distinguish turns inside marked video or audio clips
+  from turns outside them (called `live` in the tables). The labels alone
+  cannot establish whether someone appeared live or was booked as a guest.
 - **(b) Cited sources** — third-party individuals quoted or paraphrased in body
   text ("Senator Smith said…"), extracted with NLP.
 
@@ -20,26 +21,40 @@ market concentration (sum of squared shares; `1/HHI` = the effective number of
 equally-loud voices). It's reported per year alongside top-k share, normalized
 HHI, entropy, and distinct-source counts.
 
-First corpus: **CNN, 2000–2025, 336,902 segments** (Harvard Dataverse,
-`doi:10.7910/DVN/ISDPJU`). The design generalizes to the sister
+First corpus: **CNN, 2000–2025, 336,902 transcript records** (Harvard Dataverse,
+`doi:10.7910/DVN/ISDPJU`). The design can be applied to the sister
 [notnews](https://github.com/notnews) corpora (Fox, MSNBC, …).
 
-## Headline findings (CNN, 2000–2025)
+## Headline findings (CNN, 2000–2024)
 
-- **Live booking never concentrated.** External-guest HHI is a flat ~0.001–0.003
-  for 25 straight years (≈500 effective voices). CNN keeps booking a broad set.
-- **Clip airtime did — and it's the president.** Clip-only HHI jumped ~10×
-  during 2017–2020 (0.004 → **0.044**; top-10 clip sources took ~31% of clip
-  airtime). The top clip source is the sitting president *every year*; in
-  2017–2020 Trump alone took 9.6–10.7% of all guest turns.
-- So the "narrowing marketplace" is **not** narrower booking — it's the network
-  devoting a historically concentrated share of *played-clip* airtime to one
-  principal's words. Clips also grew from ~28% of guest turns (2000s) to ~50%
-  (2018–2025).
-- **Quotation is a narrower elite than the microphone** (first slice): cited
-  individuals run more concentrated than booked guests.
+The [annual coverage table](outputs/tables/coverage_annual.csv) counts 335,296
+records in 2000–2025. URLs can repeat. We exclude partial 2025 from the
+comparisons below. Each turn by a named speaker classified as an external
+guest counts once, regardless of its length. Staff, unknown roles, unnamed
+speakers and ambiguous IDs are excluded.
 
-See `outputs/tables/` for the per-year series behind these.
+- **Clip turns became more concentrated.** Clip HHI rose from 0.00467 in
+  2015 to 0.0212 in 2016 and peaked at 0.0439 in 2018. In 2017–2020 the
+  ten leading sources accounted for 28.9–32.7% of clip turns each year.
+  Outside marked clips, annual HHI ranged from 0.00084 to 0.00320.
+- **Donald Trump led in clips even before taking office.** He led in 2016
+  and accounted for 17.8–20.5% of clip turns and 9.6–10.7% of all named
+  guest turns annually in 2017–2020. Other leaders included Al Gore in
+  2000 and Jodi Arias in 2013.
+- **Clips became more common.** Pooling named guest turns across years,
+  the share inside marked clips rose from 36.3% in 2000–2009 to 47.7%
+  in 2018–2024.
+
+See [concentration by mode](outputs/tables/hhi_speakers_modes.csv) and
+[leading sources](outputs/tables/top_sources_annual.csv). The separate
+[presidential series](outputs/tables/president_share_annual.csv) matches
+the officeholder on the air date. For 2000 the two Clinton labels contribute
+101 and 2,191 turns (2,292 of 206,816). The speaker rankings and HHI retain
+separate IDs for Bill Clinton and William J. Clinton. For 2001 the annual
+rankings cannot separate Clinton turns before and after January 20.
+Presidential counts and shares are blank for that year in the checked-in
+table. Running `scripts/trend_speakers.py` with the dated transcripts fills
+them in.
 
 ## Data
 
@@ -55,19 +70,19 @@ export DATAVERSE_API_TOKEN=...        # never commit it
 make acquire
 ```
 
-`acquire` writes `data/reference/manifest.json` pinning the dataset version and
-SHA-256 of every file; `.7z` archives are extracted to CSV automatically.
+`acquire` writes `data/reference/manifest.json` recording the requested version (default `LATEST`) and
+SHA-256 of every file; `.7z` archives are extracted to CSV by `make acquire` using the 7z CLI.
 
 ## Quickstart
 
 ```bash
-make setup            # uv venv (Python 3.12) + deps + spaCy models
-make check            # ruff + mypy + pytest (run on fixtures, no data needed)
+make setup            # Python 3.13+ environment, dependencies and spaCy models
+make check            # ruff + Pyright + pytest (run on fixtures, no data needed)
 make acquire          # download the corpus (needs DATAVERSE_API_TOKEN)
 
-# full 25-year trends -> outputs/tables/
-python scripts/trend_speakers.py        # speaker HHI: all / live / clip (regex, minutes)
-python scripts/trend_attributions.py    # cited-source HHI, per-year sample (spaCy, ~40 min)
+# full corpus trends -> outputs/tables/
+uv run python scripts/trend_speakers.py        # speaker HHI: all / live / clip (regex, minutes)
+uv run python scripts/trend_attributions.py    # cited-source HHI, per-year sample (spaCy, ~40 min)
 ```
 
 ## How it works (pipeline)
@@ -80,9 +95,9 @@ download → parse speakers → extract citations → resolve entities → HHI �
 Every extracted record (a turn or a citation) carries full **provenance** —
 parsed show slug, inferred host, dateline, headline/subhead, source URL, and
 in-text character offsets — so any count can be traced back to its source
-segment and audited. Concentration is reported with an **error-adjusted** HHI: a
-stratified LLM-validation tier (`validate_llm.py`, `metrics.py`) estimates
-extraction precision/recall and propagates that uncertainty into the series.
+segment and audited. The annual speaker tables report unadjusted counts
+and concentration. They do not include uncertainty from extraction errors.
+The separate quotation analysis samples transcripts and requires its own run.
 
 ## Layout
 
@@ -94,26 +109,22 @@ covered/
   data/
     raw/              # downloaded corpus            (gitignored)
     interim/ processed/  # parsed tables, registries (gitignored)
-    reference/        # alias tables, role/cue lexicons, show map, manifest (tracked)
-    validation/       # LLM/human gold labels        (tracked)
+    reference/        # alias tables, role/cue lexicons, show map and generated manifest
+    validation/       # optional validation labels
   outputs/tables/     # the annual HHI series        (tracked)
   outputs/figures/    # plots                        (gitignored)
 ```
 
 ## Reproducibility
 
-- `uv`-pinned Python 3.12; all deps and the spaCy model version pinned (NER
-  changes change the HHI).
-- `ruff` (lint + format), `mypy`, `pytest` via `make check`; `pre-commit` hooks;
-  GitHub Actions CI runs the same on fixtures.
+- `uv.lock` records dependencies including the small spaCy fixture model.
+  Record the versions of separately downloaded models for citation runs.
+- `make check` runs Ruff lint, Pyright and pytest on fixtures.
 
-## Caveats (honest)
+## Caveats
 
-- Entity resolution curates the high-frequency head (presidents, anchors) and
-  leaves ambiguous bare surnames explicitly unresolved rather than over-merging.
-- The role lexicon still mislabels some CNN contributors (meteorologists,
-  business/weather) as guests — affects the *live* top-name labels, not the
-  (diffuse) live HHI.
-- A few NER/parse artifacts in the long tail (bare first names; a stray `OK:`)
-  are what the LLM-validation tier exists to quantify and correct.
-- 2025 is partial (Jan–Mar) — excluded from headline trends.
+- The alias table assigns some bare surnames to a frequent speaker. Other
+  names depend on the transcript roster and the names in a processing chunk.
+- The role lexicon can misclassify CNN contributors as guests. Such errors
+  can affect both the rankings and concentration.
+- 2025 covers January–March only (2,842 records).

@@ -1,9 +1,9 @@
 """Full-corpus speaker-turn trends: concentration + named/attribute breakdowns.
 
 Streams every era in chunks (memory-safe for the 1 GB+ files) and accumulates
-external-guest turn counts keyed by
+named external-guest turn counts keyed by
 ``(year, source_mode, canonical_id, is_president, office, party)``. "live" =
-booked appearances; "clip" = played ``(BEGIN VIDEO CLIP)`` material; "all" =
+outside marked clips; "clip" = inside marked video/audio material; "all" =
 both. From one pass it writes five annual tables to ``outputs/tables/``:
 
     python scripts/trend_speakers.py

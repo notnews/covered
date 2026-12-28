@@ -69,7 +69,7 @@ def plot_topk_bands(
 
     ``modes`` is the ``hhi_speakers_modes.csv`` frame (columns ``year``,
     ``variant``, ``top10_share``, ``top25_share``). The bands sum to 1 and make
-    the concentration of a single ``variant`` legible as the share of airtime the
+    the concentration of a single ``variant`` legible as the share of turns the
     busiest sources capture.
     """
     g = modes[modes["variant"] == variant].sort_values("year")
@@ -93,7 +93,7 @@ def plot_topk_bands(
     ax.set_xlim(year.min(), year.max())
     ax.set_ylim(0, 1)
     ax.set_xlabel("Year")
-    ax.set_ylabel("Share of guest turns")
+    ax.set_ylabel("Share of named guest turns")
     ax.set_title(title or f"Share of {variant} guest turns by source rank")
     ax.legend(loc="upper left", framealpha=0.9)
     fig.tight_layout()
@@ -106,14 +106,14 @@ def plot_topk_bands(
 def plot_effective_voices(modes: pd.DataFrame, out_path: Path) -> Path:
     """Effective number of voices (1/HHI) for live vs clip, over year.
 
-    More legible than raw HHI: a flat line in the hundreds (live booking) against
+    More legible than raw HHI: hundreds of voices outside clips against
     a line that collapses toward ~20 during the clip-concentration spike. Plotted
     on a log y-axis because the two regimes span two orders of magnitude.
     """
     fig, ax = plt.subplots(figsize=(9, 5))
     _annotate_eras(ax)
     styles = {
-        "external-live": ("#0077bb", "Live (booked)"),
+        "external-live": ("#0077bb", "Outside marked clips"),
         "external-clip": ("#cc3311", "Clip (replayed)"),
     }
     for variant, (color, label) in styles.items():
@@ -124,7 +124,7 @@ def plot_effective_voices(modes: pd.DataFrame, out_path: Path) -> Path:
     ax.set_yscale("log")
     ax.set_xlabel("Year")
     ax.set_ylabel("Effective number of voices (1/HHI)")
-    ax.set_title("Effective number of external voices: live vs clip")
+    ax.set_title("Effective number of external voices: outside vs inside clips")
     ax.legend()
     fig.tight_layout()
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -156,8 +156,8 @@ def plot_clip_share(modes: pd.DataFrame, out_path: Path) -> Path:
     ax.plot(merged["year"], share, marker="o", color="#cc3311")
     ax.set_ylim(0, 1)
     ax.set_xlabel("Year")
-    ax.set_ylabel("Clip share of guest turns")
-    ax.set_title("Replayed clips as a share of all external guest turns")
+    ax.set_ylabel("Clip share of named guest turns")
+    ax.set_title("Replayed clips as a share of named guest turns")
     fig.tight_layout()
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=150)
@@ -197,18 +197,21 @@ def plot_president_share(
     """Share of guest turns spoken by the sitting US president, over year.
 
     ``pres`` is the ``president_share_annual.csv`` frame (columns ``year``,
-    ``mode``, ``president_id``, ``president_share``). Administrations are shaded
-    and labeled so the spike maps onto who holds the office.
+    ``mode``, ``president_share``). Only shade administrations when the input
+    includes an explicit ``president_id``. Transition years can span two terms.
     """
     g = pres[pres["mode"] == mode].sort_values("year")
     if g.empty:
         raise ValueError(f"no rows for mode {mode!r}")
     fig, ax = plt.subplots(figsize=(9, 5))
-    _shade_administrations(ax, g)
+    if "president_id" in g:
+        _shade_administrations(ax, g)
+    else:
+        _annotate_eras(ax)
     ax.plot(g["year"], g["president_share"], marker="o", color="#aa3377")
     ax.set_ylim(0, max(0.05, g["president_share"].max() * 1.15))
     ax.set_xlabel("Year")
-    ax.set_ylabel("President's share of guest turns")
+    ax.set_ylabel("President's share of named guest turns")
     ax.set_title(f"Sitting president's share of external {mode} turns")
     fig.tight_layout()
     out_path.parent.mkdir(parents=True, exist_ok=True)
