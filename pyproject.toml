@@ -15,7 +15,7 @@ keywords = [
     "computational-social-science",
 ]
 dependencies = [
-    "pandas>=3.1.1",
+    "pandas>=3.1.2",
     "pyarrow>=26.0.1",
     "pandera>=0.36.0",
     "pyDataverse>=0.3.5",
