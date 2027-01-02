@@ -61,7 +61,7 @@ SHA-256 of every file; `.7z` archives are extracted to CSV automatically.
 ## Quickstart
 
 ```bash
-make setup            # uv venv (Python 3.12) + deps + spaCy models
+make setup            # uv venv (Python 3.14) + deps + spaCy models
 make check            # ruff + mypy + pytest (run on fixtures, no data needed)
 make acquire          # download the corpus (needs DATAVERSE_API_TOKEN)
 
@@ -102,7 +102,7 @@ covered/
 
 ## Reproducibility
 
-- `uv`-pinned Python 3.12; all deps and the spaCy model version pinned (NER
+- `uv`-pinned Python 3.14; all deps and the spaCy model version pinned (NER
   changes change the HHI).
 - `ruff` (lint + format), `mypy`, `pytest` via `make check`; `pre-commit` hooks;
   GitHub Actions CI runs the same on fixtures.

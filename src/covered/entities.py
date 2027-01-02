@@ -18,11 +18,14 @@ from __future__ import annotations
 import csv
 import functools
 import re
-from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING
 
 from metaphone import doublemetaphone
 
 from covered.config import REFERENCE
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
 
 __all__ = [
     "block_key",

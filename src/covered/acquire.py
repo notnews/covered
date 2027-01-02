@@ -11,7 +11,6 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pandas as pd
@@ -26,6 +25,8 @@ from covered.config import (
 from covered.schema import validate_csv
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from pyDataverse.api import DataAccessApi, NativeApi
 
 __all__ = [

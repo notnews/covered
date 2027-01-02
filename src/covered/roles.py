@@ -20,10 +20,13 @@ from __future__ import annotations
 import csv
 import functools
 import re
-from collections.abc import Iterable
 from datetime import date
+from typing import TYPE_CHECKING
 
 from covered.config import REFERENCE
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 __all__ = [
     "classify_office",

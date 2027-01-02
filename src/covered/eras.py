@@ -6,9 +6,12 @@ attribution parsers branch on the era id to stay robust to format drift.
 
 from __future__ import annotations
 
-from datetime import date
+from typing import TYPE_CHECKING
 
 from covered.config import CORPUS_START, ERA_IDS, ERA_STARTS
+
+if TYPE_CHECKING:
+    from datetime import date
 
 __all__ = ["ERA_IDS", "era_for_date"]
 
