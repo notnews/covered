@@ -7,14 +7,18 @@ source concentration.
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import matplotlib
-from matplotlib.axes import Axes
 
 matplotlib.use("Agg")  # headless: no display needed for file output
+from typing import TYPE_CHECKING
+
 import matplotlib.pyplot as plt
 import pandas as pd
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from matplotlib.axes import Axes
 
 __all__ = [
     "ERA_BOUNDARY_YEARS",

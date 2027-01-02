@@ -12,9 +12,12 @@ extra; the sampling logic has no such dependency and is unit-tested directly.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 import pandas as pd
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 __all__ = ["LLM_MODEL", "TASK_RUBRICS", "annotate_segment", "stratified_sample"]
 

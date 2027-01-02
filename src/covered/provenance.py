@@ -11,13 +11,16 @@ from __future__ import annotations
 
 import csv
 import re
-from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from covered.config import REFERENCE
 from covered.eras import era_for_date
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+    from pathlib import Path
 
 __all__ = [
     "Provenance",
@@ -102,7 +105,7 @@ def _air_date_from_columns(row: Mapping[str, object]) -> date | None:
         return date(
             int(str(row["year"])), int(str(row["month"])), int(str(row["date"]))
         )
-    except (KeyError, TypeError, ValueError):
+    except KeyError, TypeError, ValueError:
         return None
 
 

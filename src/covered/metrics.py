@@ -10,11 +10,14 @@ series with credible intervals next to the raw one.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 from covered.hhi import hhi
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
 
 __all__ = ["bootstrap_ci", "prf", "simulate_hhi_ci"]
 
